@@ -17,6 +17,7 @@ use crate::urdf::resolve_mesh_path;
 
 #[derive(Component)]
 pub(crate) struct JointState {
+    control_index: usize,
     pub(crate) name: String,
     origin_xyz: Vec3,
     origin_rotation: Quat,
