@@ -1,10 +1,9 @@
 [package]
-name = "bevy_sim"
+name = "digital_twin"
 version.workspace = true
 edition.workspace = true
 
 [dependencies]
-bevy = { version = "0.18" }
+bevy = "0.20.1"
 dh_arm_model = { path = "../dh_arm_model" }
 control = { path = "../control" }
-nalgebra = "0.30"

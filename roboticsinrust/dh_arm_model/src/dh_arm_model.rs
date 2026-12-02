@@ -1,5 +1,3 @@
-use std::usize;
-
 use crate::dh::{DHTable, Pose};
 use crate::joint::{Joint};
 
@@ -7,7 +5,7 @@ use crate::inverse_kinematics_solvers::IkSolver; // <-- IMPORT TRAIT
 
 use nalgebra::{SMatrix, SVector};
 
-/// High-level controller for a robotic arm defined by Denavit-Hartenberg parameters.
+/// A robotic arm defined by Denavit-Hartenberg parameters.
 /// 
 /// This struct acts as the central "brain," coordinating the kinematic table, 
 /// joint states, and the IK solver. It uses a lazy-update pattern to cache 

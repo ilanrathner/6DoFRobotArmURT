@@ -57,7 +57,6 @@ pub(crate) fn setup(
     mut materials: ResMut<Assets<StandardMaterial>>,
     settings: Res<ViewerSettings>,
     model: Res<RobotModelResource>,
-    ui_font: Res<UiFont>,
     mono_font: Res<MonoFont>,
     mut log: ResMut<LogBuffer>,
 ) {
@@ -65,7 +64,7 @@ pub(crate) fn setup(
         PointLight {
             intensity: 3500.0,
             range: 8.0,
-            shadows_enabled: true,
+            shadow_maps_enabled: true,
             ..default()
         },
         Transform::from_xyz(0.4, -0.8, 1.2),
@@ -74,7 +73,7 @@ pub(crate) fn setup(
     commands.spawn((
         DirectionalLight {
             illuminance: 2500.0,
-            shadows_enabled: true,
+            shadow_maps_enabled: true,
             ..default()
         },
         Transform::from_rotation(Quat::from_euler(EulerRot::XYZ, -0.8, -0.4, -0.5)),

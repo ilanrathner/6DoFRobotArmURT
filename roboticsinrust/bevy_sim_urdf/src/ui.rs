@@ -1,6 +1,7 @@
 use std::collections::VecDeque;
 
 use bevy::prelude::*;
+use bevy::text::FontSource;
 
 use crate::scene::{JointState, TaskSpaceControl};
 
@@ -56,13 +57,6 @@ pub(crate) fn spawn_joint_angles_ui(
             BackgroundColor(Color::srgba(0.02, 0.025, 0.03, 0.9)),
         ))
         .with_children(|parent| {
-            // parent.spawn((
-            //     Text::new("JOINT POSITIONS"),
-            //     TextFont {
-            //         font_size: 22.0,
-            //         ..default()
-            //     },
-            // ));
             parent.spawn((
                 Node {
                     width: px(280),
@@ -70,8 +64,8 @@ pub(crate) fn spawn_joint_angles_ui(
                 },
                 Text::new("J1   0.00°\nJ2   0.00°\nJ3   0.00°\nJ4   0.00°\nJ5   0.00°\nJ6   0.00°"),
                 TextFont {
-                    font: mono_font.0.clone(),
-                    font_size: 18.0,
+                    font: FontSource::Handle(mono_font.0.clone()),
+                    font_size: FontSize::Px(18.0),
                     ..default()
                 },
                 JointAnglesText,
@@ -193,8 +187,8 @@ pub(crate) fn spawn_log_panel_ui(commands: &mut Commands, mono_font: &MonoFont) 
             parent.spawn((
                 Text::new(""),
                 TextFont {
-                    font: mono_font.0.clone(),
-                    font_size: 14.0,
+                    font: FontSource::Handle(mono_font.0.clone()),
+                    font_size: FontSize::Px(14.0),
                     ..default()
                 },
                 LogPanelText,

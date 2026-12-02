@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-bevy = "0.18"
+bevy = "0.20.1"
 k = "0.32"
 
 [target.'cfg(windows)'.dependencies]
