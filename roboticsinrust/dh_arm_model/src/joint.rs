@@ -1,5 +1,7 @@
+use std::fmt;
+
 /// The mechanical classification of a joint
-#[derive (Copy, Clone)]
+#[derive (Debug, Copy, Clone)]
 pub enum JointType {
     Revolute,   // angle, radians
     Prismatic,  // position, meters (or consistent linear unit)
@@ -10,6 +12,7 @@ pub enum JointType {
 /// This struct acts as a safety wrapper, ensuring that commanded positions 
 /// stay within physical hardware limits and that user-facing units (like degrees) 
 /// are correctly internalized as standard SI units (radians/meters).
+#[derive(Debug, Clone)]
 pub struct Joint {
     pub joint_type: JointType,
 
@@ -80,40 +83,44 @@ impl Joint {
             }
         }
     }
+}
 
-    // -------------------------------
-    // Pretty Printer
-    // -------------------------------
-
-    pub fn print_info(&self) {
+impl fmt::Display for Joint {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self.joint_type {
             JointType::Revolute => {
-                println!("Joint Type: Revolute");
-                println!("  Position: {:.3} rad  ({:.2}°)", self.position, self.position.to_degrees());
-                println!("  Velocity: {:.3} rad/s ({:.2}°/s)", self.velocity, self.velocity.to_degrees());
-
+                writeln!(f, "Joint Type: Revolute")?;
+                writeln!(
+                    f,
+                    "  Position: {:.3} rad  ({:.2}°)",
+                    self.position,
+                    self.position.to_degrees()
+                )?;
+                writeln!(
+                    f,
+                    "  Velocity: {:.3} rad/s ({:.2}°/s)",
+                    self.velocity,
+                    self.velocity.to_degrees()
+                )?;
                 match (self.limit_min, self.limit_max) {
-                    (Some(min), Some(max)) => {
-                        println!(
-                            "  Limits: {:.3} rad ({:.1}°)  →  {:.3} rad ({:.1}°)",
-                            min, min.to_degrees(),
-                            max, max.to_degrees()
-                        );
-                    }
-                    _ => println!("  Limits: None"),
+                    (Some(min), Some(max)) => writeln!(
+                        f,
+                        "  Limits: {:.3} rad ({:.1}°)  ->  {:.3} rad ({:.1}°)",
+                        min,
+                        min.to_degrees(),
+                        max,
+                        max.to_degrees()
+                    ),
+                    _ => writeln!(f, "  Limits: None"),
                 }
             }
-
             JointType::Prismatic => {
-                println!("Joint Type: Prismatic");
-                println!("  Position: {:.4} m", self.position);
-                println!("  Velocity: {:.4} m/s", self.velocity);
-
+                writeln!(f, "Joint Type: Prismatic")?;
+                writeln!(f, "  Position: {:.4} m", self.position)?;
+                writeln!(f, "  Velocity: {:.4} m/s", self.velocity)?;
                 match (self.limit_min, self.limit_max) {
-                    (Some(min), Some(max)) => {
-                        println!("  Limits: {:.4} m  →  {:.4} m", min, max);
-                    }
-                    _ => println!("  Limits: None"),
+                    (Some(min), Some(max)) => writeln!(f, "  Limits: {:.4} m  ->  {:.4} m", min, max),
+                    _ => writeln!(f, "  Limits: None"),
                 }
             }
         }

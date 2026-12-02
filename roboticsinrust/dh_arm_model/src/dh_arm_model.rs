@@ -5,6 +5,8 @@ use crate::inverse_kinematics_solvers::IkSolver; // <-- IMPORT TRAIT
 
 use nalgebra::{SMatrix, SVector};
 
+use std::fmt;
+
 /// A robotic arm defined by Denavit-Hartenberg parameters.
 /// 
 /// This struct acts as the central "brain," coordinating the kinematic table, 
@@ -16,6 +18,7 @@ use nalgebra::{SMatrix, SVector};
 /// * `J`: Number of movable Joints.
 /// * `L`: Number of Links.
 /// * `S`: The Inverse Kinematics solver implementation.
+#[derive(Debug, Clone)]
 pub struct DHArmModel<const F: usize, const J: usize, const L: usize,  S: IkSolver<J>> {
     /// Internal DH representation for Forward Kinematics and Jacobian math.
     dh_table: DHTable<F, J, L>,          
@@ -125,19 +128,6 @@ impl<const F: usize, const J: usize, const L: usize,  S: IkSolver<J>> DHArmModel
         self.dh_table.get_frame_pose(frame, &self.joints)
     }
 
-    /// Print the current end-effector frame pose.
-    pub fn print_end_effector_pose(&self) {
-        let pose = Self::frame_pose(&self, F );
-        println!("End-effector position: [{:.6}, {:.6}, {:.6}]", pose.position.x, pose.position.y, pose.position.z);
-        println!(
-            "End-effector rotation:\n  [{:.6}, {:.6}, {:.6}]\n  [{:.6}, {:.6}, {:.6}]\n  [{:.6}, {:.6}, {:.6}]",
-            pose.rotation[(0, 0)], pose.rotation[(0, 1)], pose.rotation[(0, 2)],
-            pose.rotation[(1, 0)], pose.rotation[(1, 1)], pose.rotation[(1, 2)],
-            pose.rotation[(2, 0)], pose.rotation[(2, 1)], pose.rotation[(2, 2)],
-        );
-        //self.joints.iter().for_each(|joint| joint.print_info());
-    }
-
     pub fn frame_poses(&self) -> [Pose; F] {
         self.dh_table.all_poses(&self.joints)
     }
@@ -175,5 +165,49 @@ impl<const F: usize, const J: usize, const L: usize,  S: IkSolver<J>> DHArmModel
         let link_lengths = &self.link_lengths_cache;
 
         self.ik_solver.solve_ik(x, y, z, &r, link_lengths)
+    }
+
+    /// Returns a `Display` wrapper for the arm's end-effector pose, DH table, and joints.
+    pub fn formatter(&self) -> DHArmFormatter<'_, F, J, L, S> {
+        DHArmFormatter { arm: self }
+    }
+}
+
+pub struct DHArmFormatter<'a, const F: usize, const J: usize, const L: usize, S: IkSolver<J>> {
+    arm: &'a DHArmModel<F, J, L, S>,
+}
+
+impl<'a, const F: usize, const J: usize, const L: usize, S: IkSolver<J>> fmt::Display
+    for DHArmFormatter<'a, F, J, L, S>
+{
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let pose = self.arm.frame_pose(F);
+        writeln!(
+            f,
+            "End-effector position: [{:.6}, {:.6}, {:.6}]",
+            pose.position.x,
+            pose.position.y,
+            pose.position.z
+        )?;
+        writeln!(
+            f,
+            "End-effector rotation:\n  [{:.6}, {:.6}, {:.6}]\n  [{:.6}, {:.6}, {:.6}]\n  [{:.6}, {:.6}, {:.6}]",
+            pose.rotation[(0, 0)], pose.rotation[(0, 1)], pose.rotation[(0, 2)],
+            pose.rotation[(1, 0)], pose.rotation[(1, 1)], pose.rotation[(1, 2)],
+            pose.rotation[(2, 0)], pose.rotation[(2, 1)], pose.rotation[(2, 2)],
+        )?;
+
+        writeln!(f, "================ DH TABLE ================")?;
+        for (i, row) in self.arm.dh_table.rows().iter().enumerate() {
+            row.fmt_row(f, i, &self.arm.joints)?;
+        }
+        writeln!(f, "==========================================")?;
+
+        writeln!(f, "================= JOINTS =================")?;
+        for (i, joint) in self.arm.joints.iter().enumerate() {
+            writeln!(f, "--- Joint {i} ---")?;
+            write!(f, "{joint}")?;
+        }
+        write!(f, "==========================================")
     }
 }

@@ -1,7 +1,8 @@
 use crate::joint::{Joint, JointType};
 use nalgebra::{Matrix4, Matrix3,  Vector3, SMatrix};
+use std::fmt;
 
-
+#[derive(Debug, Clone)]
 pub enum DHParam {
     /// Fixed physical value (twist angle, fixed offset).
     Constant(f64),
@@ -72,6 +73,7 @@ impl DHParam {
 /// 
 /// This struct manages the transformation data for a single frame, which can
 /// either be a physical joint or a fixed frame offset.
+#[derive(Debug, Clone)]
 pub struct DHRow {
     a: DHParam,      
     alpha: DHParam,  
@@ -145,16 +147,27 @@ impl DHRow {
         None // Fixed frame offset
     }
 
-    /// Print DH row info, showing joint type and current joint value if applicable
-    pub fn print_row(&self, row_index: usize, joints: &[Joint]) {
+    /// Format DH row info, showing joint type and current joint value if applicable
+    pub(crate) fn fmt_row(
+        &self,
+        f: &mut fmt::Formatter<'_>,
+        row_index: usize,
+        joints: &[Joint],
+    ) -> fmt::Result {
         let a = self.a.get_val(joints);
-        let alpha = self.alpha.get_val(joints); // Remember to handle radians/degrees conversion
+        let alpha = self.alpha.get_val(joints);
         let d = self.d.get_val(joints);
         let theta = self.theta.get_val(joints);
 
-        println!("Frame {}: | a={:.2}, alpha={:.2}, d={:.2}, theta={:.2}",
-            row_index, a, alpha.to_degrees(), d, theta.to_degrees());
-        
+        writeln!(
+            f,
+            "Frame {}: | a={:.2}, alpha={:.2}, d={:.2}, theta={:.2}",
+            row_index,
+            a,
+            alpha.to_degrees(),
+            d,
+            theta.to_degrees()
+        )
     }
 }
 
@@ -164,6 +177,7 @@ impl DHRow {
 /// * 'F': The number of Frames in the table.
 /// * 'J': The number of movable Joints.
 /// * 'L': The number of links
+#[derive(Debug, Clone)]
 pub struct DHTable<const F: usize, const J: usize, const L:usize> {
     rows: [DHRow; F],
 
@@ -205,6 +219,10 @@ impl<const F: usize, const J: usize, const L:usize > DHTable<F, J, L> {
 
         debug_assert_eq!(cursor, L, "IK Link count mismatch! Found {}, expected L={}", cursor, L);
         links
+    }
+
+    pub fn rows(&self) -> &[DHRow; F] {
+        &self.rows
     }
 
     pub fn transformation_matrix_j_i(&self, initial_row_index: usize, final_row_index:usize, joints: &[Joint; J]) -> Matrix4<f64> {
@@ -369,15 +387,6 @@ impl<const F: usize, const J: usize, const L:usize > DHTable<F, J, L> {
             }
         }
     }
-
-    pub fn print_table(&self, joints: &[Joint; J]) {
-        println!("================ DH TABLE ================");
-        for (i, row) in self.rows.iter().enumerate() {
-            row.print_row(i, joints);
-        }
-        println!("==========================================");
-    }
-
 }
 
 

@@ -3,6 +3,9 @@ use dh_arm_model::inverse_kinematics_solvers::IkSolver;
 use nalgebra::{SVector, Vector3};
 use crate::ts_pose_ref_from_vel::PoseRef;
 
+use std::fmt;
+
+#[derive(Debug, Clone)]
 pub struct TSVelPIDController {
     kp: SVector<f64, 6>,
     ki: SVector<f64, 6>,
@@ -109,16 +112,39 @@ impl TSVelPIDController {
 
         qd_array
     }
-
-    pub fn print_errors(&self) {
-        println!("prev_error: [{:.6}, {:.6}, {:.6}, {:.6}, {:.6}, {:.6}]",
-            self.prev_error[0], self.prev_error[1], self.prev_error[2],
-            self.prev_error[3], self.prev_error[4], self.prev_error[5],
-        );
-        println!("integral_error: [{:.6}, {:.6}, {:.6}, {:.6}, {:.6}, {:.6}]",
-            self.integral_error[0], self.integral_error[1], self.integral_error[2],
-            self.integral_error[3], self.integral_error[4], self.integral_error[5],
-        );
-    }
 }
 
+impl fmt::Display for TSVelPIDController {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        writeln!(
+            f,
+            "kp:             [{:.6}, {:.6}, {:.6}, {:.6}, {:.6}, {:.6}]",
+            self.kp[0], self.kp[1], self.kp[2],
+            self.kp[3], self.kp[4], self.kp[5],
+        )?;
+        writeln!(
+            f,
+            "ki:             [{:.6}, {:.6}, {:.6}, {:.6}, {:.6}, {:.6}]",
+            self.ki[0], self.ki[1], self.ki[2],
+            self.ki[3], self.ki[4], self.ki[5],
+        )?;
+        writeln!(
+            f,
+            "kd:             [{:.6}, {:.6}, {:.6}, {:.6}, {:.6}, {:.6}]",
+            self.kd[0], self.kd[1], self.kd[2],
+            self.kd[3], self.kd[4], self.kd[5],
+        )?;
+        writeln!(
+            f,
+            "prev_error:     [{:.6}, {:.6}, {:.6}, {:.6}, {:.6}, {:.6}]",
+            self.prev_error[0], self.prev_error[1], self.prev_error[2],
+            self.prev_error[3], self.prev_error[4], self.prev_error[5],
+        )?;
+        write!(
+            f,
+            "integral_error: [{:.6}, {:.6}, {:.6}, {:.6}, {:.6}, {:.6}]",
+            self.integral_error[0], self.integral_error[1], self.integral_error[2],
+            self.integral_error[3], self.integral_error[4], self.integral_error[5],
+        )
+    }
+}

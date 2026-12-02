@@ -84,11 +84,11 @@ impl<const F: usize, const J: usize, const L: usize,  S: IkSolver<J>> ArmSim<F, 
     pub fn print_debug_state(&self) {
         println!("--- DEBUG STATE ---");
         println!("PoseRef:");
-        self.pose_ref.print_refs();
+        println!("{}", self.pose_ref);
         println!("Arm end-effector pose:");
-        self.arm.print_end_effector_pose();
+        println!("{}", self.arm.formatter());
         println!("Controller stored PID state:");
-        self.controller.print_errors();
+        println!("{}", self.controller);
         println!("Joint positions: [{}]", self.joint_pos.iter().map(|v| format!("{:.6}", v)).collect::<Vec<_>>().join(", "));
         println!("Joint velocities: [{}]", self.joint_vel.iter().map(|v| format!("{:.6}", v)).collect::<Vec<_>>().join(", "));
         println!("Task-space input: [{}]", self.task_vel.iter().map(|v| format!("{:.6}", v)).collect::<Vec<_>>().join(", "));

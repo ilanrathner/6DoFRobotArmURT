@@ -1,5 +1,7 @@
 use nalgebra::{Matrix3, Rotation3, UnitQuaternion, Vector3};
+use std::fmt;
 
+#[derive(Debug, Clone)]
 pub struct PoseRef {
     // Pose reference for position + orientation
     // Position reference in the global frame
@@ -47,16 +49,6 @@ impl PoseRef {
 
     pub fn get_quat_ref(&self) -> &UnitQuaternion<f64> {
         &self.quat_ref
-    }
-
-    pub fn print_refs(&self) {
-        println!("x_ref: [{:.6}, {:.6}, {:.6}]", self.x_ref.x, self.x_ref.y, self.x_ref.z);
-        println!(
-            "r_ref:\n  [{:.6}, {:.6}, {:.6}]\n  [{:.6}, {:.6}, {:.6}]\n  [{:.6}, {:.6}, {:.6}]",
-            self.r_ref[(0, 0)], self.r_ref[(0, 1)], self.r_ref[(0, 2)],
-            self.r_ref[(1, 0)], self.r_ref[(1, 1)], self.r_ref[(1, 2)],
-            self.r_ref[(2, 0)], self.r_ref[(2, 1)], self.r_ref[(2, 2)],
-        );
     }
 
     /// Update the Pose from task space velocity inputs, integrating orientation via the rotation matrix.
@@ -107,4 +99,23 @@ impl PoseRef {
         self.r_ref = self.quat_ref.to_rotation_matrix().into_inner();
     }
 
+}
+
+impl fmt::Display for PoseRef {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        writeln!(
+            f,
+            "x_ref: [{:.6}, {:.6}, {:.6}]",
+            self.x_ref.x,
+            self.x_ref.y,
+            self.x_ref.z
+        )?;
+        write!(
+            f,
+            "r_ref:\n  [{:.6}, {:.6}, {:.6}]\n  [{:.6}, {:.6}, {:.6}]\n  [{:.6}, {:.6}, {:.6}]",
+            self.r_ref[(0, 0)], self.r_ref[(0, 1)], self.r_ref[(0, 2)],
+            self.r_ref[(1, 0)], self.r_ref[(1, 1)], self.r_ref[(1, 2)],
+            self.r_ref[(2, 0)], self.r_ref[(2, 1)], self.r_ref[(2, 2)],
+        )
+    }
 }
