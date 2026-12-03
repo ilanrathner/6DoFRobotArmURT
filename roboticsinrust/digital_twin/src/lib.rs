@@ -1,5 +1,6 @@
 pub mod main_camera;
 pub mod scene;
+mod pan_orbit_input;
 
 use bevy::prelude::*;
 
