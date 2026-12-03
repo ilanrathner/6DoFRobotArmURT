@@ -4,6 +4,6 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-bevy = "0.20.1"
+bevy = { version = "0.20.1", features = ["pan_orbit_camera"] }
 dh_arm_model = { path = "../dh_arm_model" }
 control = { path = "../control" }
